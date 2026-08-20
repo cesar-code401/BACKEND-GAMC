@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  nombreapi:
+    build:
+      context: .
+      dockerfile: .infra/docker/Dockerfile
+    container_name: nombreapi
+    ports:
+      - "8041:8041"
+    env_file:
+      - .env.prod
+    networks:
+      - gamc_network
+    depends_on:
+      - dbprod
+
+  dbprod:
+    image: postgres:15-alpine
+    container_name: dbprod
+    restart: always
+    env_file:
+      - .env.prod
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata_prod:/var/lib/postgresql/data
+    networks:
+      - gamc_network
+
+volumes:
+  dbdata_prod:
+
+networks:
+  gamc_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.80.41.0/24

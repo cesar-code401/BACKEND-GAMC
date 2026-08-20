@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  apidev:
+    build:
+      context: .
+      dockerfile: .infra/docker/Dockerfile
+    container_name: apidev
+    ports:
+      - "8041:8041"
+    env_file:
+      - .env.dev
+    volumes:
+      - ./src:/app/src
+    networks:
+      - gamc_network
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15-alpine
+    container_name: dbdev
+    restart: always
+    env_file:
+      - .env.dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    networks:
+      - gamc_network
+
+volumes:
+  dbdata:
+
+networks:
+  gamc_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.80.41.0/24
